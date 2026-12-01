@@ -124,7 +124,7 @@ def main():
                 
 
         readings = read_sensors(car, track)                         # SENSE
-        # print(readings)
+        # print(readings) 
         steer = brain(readings) if autopilot else keyboard_steer()  # THINK
         car.move(steer)                                             # ACT
 
