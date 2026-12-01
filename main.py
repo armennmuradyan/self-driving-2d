@@ -12,7 +12,7 @@ LINE_COLOR = (40, 40, 40)       # dark line the car must follow
 CAR_COLOR = (220, 60, 50)
 SENSOR_COLOR = (0, 120, 255)
 FPS = 60                        # loop runs 60 times per second
-TURN_RATE = 4.0                 # degrees the car turns per frame at full steer
+TURN_RATE = 4                # degrees the car turns per frame at full steer
 START = (450, 115, 0)           # x, y, heading (degrees, 0 = pointing right)
 
 
@@ -25,8 +25,11 @@ class Car:
 
     def move(self, steer):
         """steer: -1.0 = full left, 0.0 = straight, +1.0 = full right."""
-        # TODO Step 7: turn the car, then move it forward along its heading.
-        pass
+        steer = max(-1.0, min(1.0, steer))   # keep steer between -1 and +1
+        self.heading += steer * TURN_RATE    # 1. turn
+        rad = math.radians(self.heading)     # 2. degrees to radians
+        self.x += math.cos(rad) * self.speed # 3. move forward in x
+        self.y += math.sin(rad) * self.speed #    and in y
 
     def draw(self, screen):
         rad = math.radians(self.heading)
@@ -108,6 +111,11 @@ def main():
                 elif event.key == pygame.K_r:
                     car = Car(*START)
                     frames_off_line = 0
+                elif event.key == pygame.K_UP:
+                    car.speed += 0.5
+                elif event.key == pygame.K_DOWN:
+                    car.speed = max(0.0, car.speed - 0.5)
+                
 
         readings = read_sensors(car, track)                         # SENSE
         steer = brain(readings) if autopilot else keyboard_steer()  # THINK
@@ -122,7 +130,7 @@ def main():
             pygame.draw.circle(screen, SENSOR_COLOR, (int(sx), int(sy)), 4)
 
         mode = "AUTOPILOT" if autopilot else "MANUAL"
-        text = f"{mode}   steer {steer:+.2f}   frames off line: {frames_off_line}"
+        text = f"{mode}   speed {car.speed:.1f}   steer {steer:+.2f}   frames off line: {frames_off_line}"
         screen.blit(font.render(text, True, (20, 20, 20)), (12, 12))
         screen.blit(
             font.render("[A] autopilot   [R] reset   [Esc] quit", True, (90, 90, 90)),
